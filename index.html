@@ -7,22 +7,22 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
-/* Hallmark · Table scoreboard · Tone: utilitarian · Anchor: felt green */
+/* Hallmark · Workbench and scoreboard · Tone: modern minimal · Anchor: felt green */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #070b07;
-  --surface: #122113;
-  --surface-raised: #1c2c1d;
-  --border: #243024;
-  --gold: #c9a84c;
-  --gold-dim: #ab8f4a;
-  --gold-bright: #ebd26a;
-  --green-felt: #1a6b3c;
-  --green-dark: #0d3d1d;
-  --felt-hover: #2a8141;
-  --text: #e0d8c8;
-  --text-secondary: #a19a8b;
+  --bg: oklch(17% 0.014 157);
+  --surface: oklch(22% 0.018 157);
+  --surface-raised: oklch(26% 0.021 157);
+  --border: oklch(36% 0.022 157);
+  --gold: oklch(83% 0.075 88);
+  --gold-dim: oklch(75% 0.065 88);
+  --gold-bright: oklch(91% 0.085 88);
+  --green-felt: oklch(39% 0.08 154);
+  --green-dark: oklch(29% 0.04 154);
+  --felt-hover: oklch(44% 0.08 154);
+  --text: oklch(95% 0.012 95);
+  --text-secondary: oklch(75% 0.018 149);
   --break-text: #b8b0a0;
   --danger: #c43030;
   --danger-glow: #ff4040;
@@ -37,6 +37,9 @@
   --table-ink: oklch(95% 0.022 92);
   --table-rule: oklch(52% 0.04 149);
   --table-display: 'Bebas Neue', sans-serif;
+  --ui-font: 'DM Sans', sans-serif;
+  --success-text: oklch(83% 0.1 152);
+  --unit: .25rem;
 }
 
 html { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: clip; }
@@ -493,16 +496,7 @@ body { min-height: 100dvh; overflow-x: clip; }
   display: flex;
   flex-direction: column;
 }
-.t-col-info .panel {
-  padding: 12px;
-  margin-bottom: 12px;
-  text-align: center;
-}
-
-.info-scrollable {
-  flex: 1;
-  overflow-y: auto;
-}
+.t-col-info .panel { flex: none; }
 
 .chip-ref {
   display: flex;
@@ -958,6 +952,81 @@ body { min-height: 100dvh; overflow-x: clip; }
   .player-actions { flex-wrap: wrap; }
   .t-col .action-icon { min-height: 32px; min-width: 32px; }
 }
+/* Use the display face only for the numbers that need to read across a room. */
+.setup-header { text-align: start; padding: 2rem 0 1rem; }
+.setup-header h1 { font: 700 clamp(2rem, 6vw, 3.25rem)/1.1 var(--ui-font); letter-spacing: -.055em; color: var(--text); }
+.setup-header p { margin-top: .5rem; }
+.setup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'players rules' 'players payout' 'chips chips'; align-items: start; }
+.setup-players { grid-area: players; align-self: stretch; }
+.setup-rules { grid-area: rules; }
+.setup-payout { grid-area: payout; }
+.setup-chips { grid-area: chips; }
+.section { padding: clamp(.75rem, 2vw, 1.5rem); }
+.section-title, .players-title h2, .panel-title { font: 650 1rem/1.35 var(--ui-font); letter-spacing: normal; text-transform: none; color: var(--text); }
+.section-title { margin-bottom: .75rem; padding-bottom: .5rem; }
+.form-group, .player-row input { min-width: 0; }
+.form-group label, .chip-table th { letter-spacing: normal; text-transform: none; font-size: .75rem; }
+.form-group input, .form-group select, .player-row input {
+  min-height: 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: 400 .875rem var(--ui-font);
+  padding: .5rem;
+  color-scheme: dark;
+}
+.payout-row .form-group { flex: none; }
+.chip-table { table-layout: fixed; }
+.chip-table th:first-child { width: 24%; }
+.chip-table input { width: min(100%, 5rem); min-height: 36px; padding-inline: .125rem; color-scheme: dark; }
+.chip-table tr + tr { border-top: 1px solid var(--border); }
+.player-row .paid-btn, .player-row .remove-btn, .all-paid-btn, .add-player-btn { min-height: 36px; }
+.player-row .paid-btn.paid-yes, .all-paid-btn { color: var(--success-text); }
+.player-row .remove-btn { color: var(--danger-text); }
+.all-paid-btn { letter-spacing: normal; font-size: .75rem; }
+.setup-footer { display: flex; justify-content: flex-end; }
+.start-btn, .ctrl-btn.primary { background: var(--green-felt); border: 1px solid var(--green-felt); color: var(--text); }
+.start-btn { width: auto; min-height: 44px; padding: .75rem 1.25rem; font: 700 1rem var(--ui-font); letter-spacing: normal; }
+.start-btn:hover { background: var(--felt-hover); box-shadow: none; }
+.start-btn:active { transform: none; }
+.ctrl-btn, .ctrl-btn.primary, .time-btn, .pause-overlay button { min-height: 44px; padding: .5rem .75rem; font: 650 .875rem var(--ui-font); letter-spacing: normal; border-radius: 8px; }
+.ctrl-btn:not(.primary):not(.danger), .time-btn { background: var(--surface); border-color: var(--border); color: var(--text); }
+.ctrl-btn:not(.primary):not(.danger):hover, .time-btn:hover { background: var(--surface-raised); }
+.game-title { font: 700 1rem var(--ui-font); letter-spacing: -.02em; }
+#view-switch { background: var(--surface-raised); }
+.t-col-clock { background: var(--bg); }
+.level-label, .dealer-line { font: 650 1rem var(--ui-font); letter-spacing: normal; color: var(--text-secondary); }
+.level-label span { color: var(--text); }
+.timer-display { color: var(--text); }
+.timer-display.warning { color: var(--danger-glow); }
+.next-level { color: var(--text-secondary); }
+.t-col-info, .t-col-rankings { background: var(--surface); }
+.panel { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0 0 .75rem; margin-bottom: .75rem; }
+.panel:last-child { border-bottom: 0; margin-bottom: 0; }
+.prize-breakdown { align-items: flex-start; }
+.chip-ref { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
+.chip-ref-item { gap: .375rem; }
+.chip-ref-dot { width: 36px; height: 36px; box-shadow: none; font-size: .75rem; }
+.chip-ref-count { font-size: .75rem; }
+.hand-rank { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding-inline: 0; }
+.table-facts dt { color: var(--text-secondary); }
+.table-status { color: var(--text-secondary); }
+.table-facts dd { margin-top: var(--unit); }
+@media (min-width: 901px) {
+  .tournament-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .t-col-clock, .t-col-players { grid-row: 1 / -1; }
+  .t-col-info, .t-col-rankings { border-right: 0; }
+  .t-col-info { border-bottom: 1px solid var(--border); }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .t-col-info { grid-column: 2; }
+  .t-col-rankings { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .setup-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'players' 'rules' 'payout' 'chips'; }
+  .start-btn { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .timer-display.pulse { animation: none; }
 }
@@ -977,19 +1046,13 @@ body { min-height: 100dvh; overflow-x: clip; }
   <div id="resume-area"></div>
 
   <div class="setup-grid">
-    <div class="section">
-      <div class="section-title">Chips</div>
-      <table class="chip-table">
-        <thead>
-          <tr><th>Colour</th><th>Have</th><th>Value</th><th>Start</th><th>Re-buy</th></tr>
-        </thead>
-        <tbody id="chip-rows"></tbody>
-      </table>
-      <div class="stack-total" id="stack-totals"></div>
+    <div class="section setup-players">
+      <div class="section-title players-title"><h2>Players</h2><button type="button" id="all-paid-btn" class="all-paid-btn" title="Mark every player's buy-in as paid">Mark all paid</button></div>
+      <div class="player-inputs" id="player-inputs"></div>
+      <button class="add-player-btn" id="add-player-btn">Add player</button>
     </div>
-
-    <div class="section">
-      <div class="section-title">Tournament</div>
+    <div class="section setup-rules">
+      <h2 class="section-title">Tournament rules</h2>
       <div class="form-row">
         <div class="form-group">
           <label for="cfg-buyin">Buy-in (R)</label>
@@ -1017,8 +1080,8 @@ body { min-height: 100dvh; overflow-x: clip; }
       </div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Payout</div>
+    <div class="section setup-payout">
+      <h2 class="section-title">Payout split</h2>
       <div class="payout-row">
         <span class="place-badge">1st</span>
         <div class="form-group"><input type="number" id="cfg-payout-1" aria-label="First place payout percent" value="60" min="0" max="100"></div>
@@ -1036,14 +1099,19 @@ body { min-height: 100dvh; overflow-x: clip; }
       </div>
     </div>
 
-    <div class="section">
-      <div class="section-title players-title"><span>Players</span><button type="button" id="all-paid-btn" class="all-paid-btn" title="Mark every player's buy-in as paid">All paid &#10003;</button></div>
-      <div class="player-inputs" id="player-inputs"></div>
-      <button class="add-player-btn" id="add-player-btn">+ Add Player</button>
+    <div class="section setup-chips">
+      <h2 class="section-title">Chips</h2>
+      <table class="chip-table">
+        <thead>
+          <tr><th>Colour</th><th>Have</th><th>Value</th><th>Start</th><th>Re-buy</th></tr>
+        </thead>
+        <tbody id="chip-rows"></tbody>
+      </table>
+      <div class="stack-total" id="stack-totals"></div>
     </div>
   </div>
 
-  <button class="start-btn" id="start-btn">Start Tournament</button>
+  <div class="setup-footer"><button class="start-btn" id="start-btn">Start tournament</button></div>
 </div>
 
 <!-- ════════ TOURNAMENT SCREEN ════════ -->
@@ -1086,25 +1154,10 @@ body { min-height: 100dvh; overflow-x: clip; }
       </div>
     </div>
 
-    <!-- Chips and prize pool -->
-    <div class="t-col t-col-info" tabindex="0" role="region" aria-label="Chips and prize pool">
-      <div class="info-scrollable">
-        <div class="panel">
-          <div class="panel-title">Chips</div>
-          <div class="chip-ref" id="chip-ref"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-title">Prize Pool</div>
-          <div class="prize-total" id="prize-total">R0</div>
-          <div class="prize-breakdown" id="prize-breakdown"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Column 2: Players -->
+    <!-- Players -->
     <div class="t-col t-col-players">
       <div class="players-header">
-        <div class="panel-title">Players</div>
+        <h2 class="panel-title">Players</h2>
         <div class="active-count" id="players-active-count"></div>
       </div>
       <div class="direction-toggle">
@@ -1114,9 +1167,21 @@ body { min-height: 100dvh; overflow-x: clip; }
       <div class="player-list" id="player-list"></div>
     </div>
 
-    <!-- Column 4: Hand Rankings -->
+    <div class="t-col t-col-info" tabindex="0" role="region" aria-label="Chips and prize pool">
+      <div class="panel">
+        <h2 class="panel-title">Prize pool</h2>
+        <div class="prize-total" id="prize-total">R0</div>
+        <div class="prize-breakdown" id="prize-breakdown"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Chips</h2>
+        <div class="chip-ref" id="chip-ref"></div>
+      </div>
+    </div>
+
+    <!-- Hand rankings -->
     <div class="t-col t-col-rankings" tabindex="0" role="region" aria-label="Hand rankings">
-      <div class="panel-title">Hand Rankings</div>
+      <h2 class="panel-title">Hand rankings</h2>
       <div class="hand-rankings" id="hand-rankings"></div>
     </div>
   </div>
