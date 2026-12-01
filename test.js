@@ -38,6 +38,7 @@ function makeEl(id) {
     querySelector() { return makeEl(id + '>' + Math.random()); },
     querySelectorAll() { return []; },
     scrollIntoView() {},
+    focus() { global.document.activeElement = el; },
   };
   return el;
 }
@@ -221,7 +222,7 @@ test('resume banner appears for a saved game and resumes paused', () => {
   const saved = baseState({ phase: 'paused', currentLevel: 4 });
   store['poker-tournament-v1'] = JSON.stringify(saved);
   poker.fn.checkResume();
-  assert(/Tournament in progress/.test(elements['resume-area'].innerHTML), 'banner rendered');
+  assert(/Saved tournament/.test(elements['resume-area'].innerHTML), 'banner rendered');
   document.getElementById('do-resume').onclick();
   assert(document.getElementById('setup').classList.contains('hidden'), 'setup hidden');
   assert(!document.getElementById('tournament').classList.contains('hidden'), 'tournament shown');
@@ -370,7 +371,7 @@ test('last player standing cannot be eliminated', () => {
   poker.state.players[2].active = false;
   poker.fn.eliminatePlayer(1);
   assert(poker.state.players[1].active, 'guard held');
-  assertEq(alerts.length, 0, 'no win alert fired either');
+  assert(!poker.state.winnerConfirmed, 'did not confirm a winner');
 });
 test('eliminate button hidden on the last player, shown otherwise', () => {
   poker.state = baseState();
@@ -437,10 +438,11 @@ test('playingLevelNumber counts only real levels', () => {
 });
 
 /* ── Prize math ── */
-test('computePrizes sums exactly to the pool with remainder to first', () => {
+test('computePrizes sums exactly to the pool and skips unpaid places', () => {
   const f = poker.fn.computePrizes;
   assertEq(f(1499, [50, 30, 20]).join(','), '749,450,300', 'rounding overrun lands on first');
   assertEq(f(1001, [60, 30, 10]).join(','), '601,300,100', 'rounding underrun lands on first');
+  assertEq(f(1, [0, 50, 50]).join(','), '0,0,1', 'no negative or unconfigured payouts');
   for (const pool of [0, 7, 997, 1500, 12345]) {
     for (const split of [[60, 30, 10], [50, 30, 20], [100, 0, 0], [34, 33, 33]]) {
       const amt = f(pool, split);
@@ -497,11 +499,14 @@ test('markPlayerPaid settles a player after confirm', () => {
   poker.fn.renderPrizePool();
   assert(!/Outstanding/.test(elements['prize-breakdown'].innerHTML), 'outstanding cleared');
 });
-test('rebuyPlayer records the re-buy as paid', () => {
+test('a re-buy adds its fee without clearing an unpaid buy-in', () => {
   poker.state = baseState();
   poker.state.players[1].active = false;
+  poker.state.players[1].paid = false;
   poker.fn.rebuyPlayer(1);
-  assert(poker.state.players[1].paid, 're-buy marks paid');
+  assert(!poker.state.players[1].paid, 'buy-in remains outstanding');
+  assertEq(elements['prize-total'].textContent, 'R750');
+  assert(/Outstanding R300/.test(elements['prize-breakdown'].innerHTML), 'unpaid buy-in remains visible');
 });
 test('unpaid players carry an Owes badge and a Paid action', () => {
   const s = baseState();
@@ -514,17 +519,66 @@ test('unpaid players carry an Owes badge and a Paid action', () => {
   assert(!/onclick=/.test(html), 'still no inline handlers');
 });
 
-/* ── Win alert (async via setTimeout) ── */
-(async () => {
-  await new Promise(r => setTimeout(r, 50));
-  poker.state = baseState({ players: [{ name: 'Ana', active: true, rebuys: 0 }, { name: 'Ben', active: true, rebuys: 0 }] });
-  const before = alerts.length;
+/* ── Table clock and result flow ── */
+test('table and host show the same clock through a level transition', () => {
+  poker.state = baseState({ phase: 'running', timeRemaining: 2, lastTick: Date.now() - 2600 });
+  poker.fn.renderTournament();
+  const next = elements['table-next'].textContent;
+  assertEq(elements['table-time'].textContent, '00:02');
+  assertEq(elements['table-players'].textContent, '3 / 3');
+  poker.fn.tick();
+  assertEq(elements['table-time'].textContent, elements['timer-display'].textContent);
+  assertEq(elements['table-current'].textContent, next);
+  assert(/Level 2/.test(elements['table-status'].textContent));
+});
+test('last elimination holds the clock across ticks and reload, then settles by finish order', () => {
+  poker.state = baseState({ phase: 'running' });
+  poker.fn.eliminatePlayer(2);
   poker.fn.eliminatePlayer(1);
-  await new Promise(r => setTimeout(r, 400));
-  test('winner alert names the last player standing', () => {
-    assert(alerts.length > before, 'an alert fired');
-    assert(/Ana wins/.test(alerts[alerts.length - 1]), 'alert names Ana, got: ' + alerts[alerts.length - 1]);
-  });
-  console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})();
+  assertEq(elements['table-status'].textContent, 'Clock on hold');
+  assert(!elements['host-finish'].classList.contains('hidden'), 'confirm button is visible');
+  const before = poker.state.timeRemaining;
+  poker.state.lastTick -= 4000;
+  poker.fn.tick();
+  assertEq(poker.state.timeRemaining, before);
+  poker.state = poker.fn.reconcileTime(poker.fn.sanitizeState(poker.state));
+  assertEq(poker.state.timeRemaining, before, 'held clock did not elapse after reload');
+  poker.fn.confirmWinner();
+  assertEq(poker.state.phase, 'finished');
+  assertEq(elements['table-winner'].textContent, 'P1 wins');
+  assert(/P1<\/span><strong>R540.*P2<\/span><strong>R270.*P3<\/span><strong>R90/.test(elements['host-payouts'].innerHTML));
+  assertEq(elements['table-payouts'].innerHTML, elements['host-payouts'].innerHTML);
+  poker.fn.rebuyPlayer(1);
+  assert(!poker.state.players[1].active, 'winner confirmation locks rebuys');
+  poker.fn.checkResume();
+  assert(/View results/.test(elements['resume-area'].innerHTML), 'finished tournament can be reopened');
+  elements['do-resume'].onclick();
+  assertEq(elements['table-winner'].textContent, 'P1 wins');
+  assertEq(poker.state.timeRemaining, before);
+});
+test('a re-buy clears the old elimination and clock hold', () => {
+  poker.state = baseState({ phase: 'running' });
+  poker.fn.eliminatePlayer(1);
+  poker.fn.eliminatePlayer(2);
+  poker.fn.rebuyPlayer(1);
+  assertEq(poker.state.eliminationOrder.join(','), '2');
+  assert(/Level 1/.test(elements['table-status'].textContent), 'clock returns to play');
+  poker.state.lastTick -= 2000;
+  poker.fn.tick();
+  assert(poker.state.timeRemaining < 900, 'clock ticks after the re-buy');
+  poker.fn.eliminatePlayer(0);
+  poker.fn.confirmWinner();
+  assertEq(elements['table-winner'].textContent, 'P2 wins');
+  assert(/P2<\/span><strong>R630.*P1<\/span><strong>R315.*P3<\/span><strong>R105/.test(elements['host-payouts'].innerHTML));
+});
+test('legacy saves do not invent missing finishing places', () => {
+  const old = baseState();
+  old.players[2].active = false;
+  poker.state = poker.fn.sanitizeState(old);
+  poker.fn.eliminatePlayer(0);
+  poker.fn.confirmWinner();
+  assert(/P2.*P1.*Not recorded/.test(elements['table-payouts'].innerHTML));
+});
+
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
+/* Hallmark · Table scoreboard · Tone: utilitarian · Anchor: felt green */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -32,6 +33,10 @@
   --chip-blue: #3366cc;
   --chip-green: #2d9e2d;
   --chip-black: #555;
+  --table-felt: oklch(24% 0.045 151);
+  --table-ink: oklch(95% 0.022 92);
+  --table-rule: oklch(52% 0.04 149);
+  --table-display: 'Bebas Neue', sans-serif;
 }
 
 html { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: clip; }
@@ -182,7 +187,7 @@ body { min-height: 100dvh; overflow-x: clip; }
   flex-shrink: 0; font-family: inherit; padding: 0 10px;
 }
 .player-row .paid-btn.paid-yes { color: var(--chip-green); border-color: var(--chip-green); }
-.player-row .paid-btn.paid-no { color: var(--danger); }
+.player-row .paid-btn.paid-no { color: var(--danger-text); }
 .player-row .paid-btn:hover { border-color: var(--gold-dim); }
 .player-row .remove-btn {
   width: 28px; height: 28px;
@@ -285,7 +290,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 
 .tournament-grid {
   display: grid;
-  grid-template-columns: 200px 480px 1fr 280px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1fr);
   height: 100%;
   gap: 0;
 }
@@ -547,12 +552,11 @@ body { min-height: 100dvh; overflow-x: clip; }
 }
 
 .t-controls {
-  position: absolute;
-  bottom: 24px;
-  left: 24px;
-  right: 24px;
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(100%, 30rem);
+  margin-top: 16px;
   justify-content: center;
 }
 .ctrl-btn {
@@ -580,7 +584,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 }
 .ctrl-btn.danger {
   border-color: rgba(255,60,60,0.3);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 .ctrl-btn.danger:hover {
   background: rgba(255,60,60,0.1);
@@ -599,7 +603,7 @@ body { min-height: 100dvh; overflow-x: clip; }
   background: radial-gradient(ellipse at center, #0d2a14 0%, var(--bg) 100%);
   position: relative;
   padding: 24px;
-  padding-bottom: 100px;
+  min-width: 0;
 }
 
 .level-label {
@@ -613,7 +617,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 .blinds-display {
   font-family: 'Bebas Neue', sans-serif;
   /* vh caps keep the clock column clear of the controls on short screens */
-  font-size: clamp(50px, min(10vw, 14vh), 120px);
+  font-size: clamp(36px, min(5vw, 11vh), 96px);
   letter-spacing: 2px;
   color: #fff;
   line-height: 1.1;
@@ -622,7 +626,9 @@ body { min-height: 100dvh; overflow-x: clip; }
 
 .timer-display {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(100px, min(22vw, 28vh), 280px);
+  font-size: clamp(72px, min(11.5vw, 22vh), 220px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   line-height: 1;
   color: var(--gold-bright);
   padding: 4px 0;
@@ -688,6 +694,10 @@ body { min-height: 100dvh; overflow-x: clip; }
 .time-btn:hover { border-color: var(--gold-dim); color: var(--gold-bright); }
 
 .dealer-line {
+  border: 0;
+  background: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: 'Bebas Neue', sans-serif;
   font-size: clamp(20px, 3vw, 36px);
   letter-spacing: 1.5px;
@@ -695,7 +705,9 @@ body { min-height: 100dvh; overflow-x: clip; }
   margin-top: 16px;
   cursor: pointer;
 }
-.dealer-line:hover { color: var(--gold-bright); }
+.dealer-line:not(:disabled):hover { color: var(--gold-bright); }
+.dealer-line:disabled { cursor: default; }
+.dealer-line:disabled::after { display: none; }
 /* the line is tappable: it advances the dealer. Keep a persistent affordance
    on screen, not just a cursor change on hover */
 .dealer-line::after { content: ' \25B8'; margin-left: 8px; color: var(--gold-dim); font-size: 0.7em; vertical-align: middle; }
@@ -719,8 +731,9 @@ body { min-height: 100dvh; overflow-x: clip; }
 
 .hand-rank {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 12px 10px;
   border-radius: 8px;
   transition: background 0.1s;
@@ -757,6 +770,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 }
 .hand-rank-cards {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   flex-shrink: 0;
 }
@@ -789,7 +803,8 @@ body { min-height: 100dvh; overflow-x: clip; }
   z-index: 100;
   background: rgba(0,0,0,0.4);
 }
-.pause-overlay-content { text-align: center; }
+.pause-overlay-content { text-align: center; background: var(--surface); padding: 1.5rem; border-radius: 12px; }
+.pause-overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .pause-overlay h2 {
   font-family: 'Bebas Neue', sans-serif;
   font-size: 64px;
@@ -874,29 +889,79 @@ body { min-height: 100dvh; overflow-x: clip; }
 .is-break .sched-level, .is-break .sched-duration { color: var(--break-text); }
 
 /* ── Responsive ── */
-@media (max-width: 1400px) {
-  .tournament-grid {
-    grid-template-columns: 320px 280px 1fr 280px;
-  }
+/* The table clock uses the same state as the host, with no editing controls. */
+#table-view {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--table-felt);
+  color: var(--table-ink);
+  padding: clamp(1rem, 4vw, 3rem);
 }
-@media (max-width: 1200px) {
-  .tournament-grid {
-    grid-template-columns: 280px 260px 1fr 240px;
-  }
+#table-view:fullscreen { overflow: auto; }
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  border-bottom: 1px solid var(--table-rule);
+  padding-bottom: .75rem;
 }
+.table-title { font: 1.5rem var(--table-display); letter-spacing: .06em; }
+.table-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.table-view-note { grid-column: 1 / -1; color: var(--table-ink); }
+.view-btn { flex: none; min-height: 44px; white-space: nowrap; }
+.table-board {
+  align-self: center;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 4vh, 3rem);
+  text-align: center;
+  min-width: 0;
+}
+.table-status { color: var(--gold-bright); font-size: clamp(1rem, 2.5vw, 1.75rem); }
+.table-time {
+  font: clamp(4.5rem, min(24vw, 34vh), 19rem)/.98 var(--table-display);
+  font-variant-numeric: tabular-nums;
+  margin-block: .15em;
+  overflow-wrap: anywhere;
+}
+.table-time.warning { color: var(--gold-bright); }
+.table-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--table-rule);
+}
+.table-facts > div { padding: .75rem .25rem; min-width: 0; }
+.table-facts > div + div { border-inline-start: 1px solid var(--table-rule); }
+.table-facts dt { color: var(--gold-bright); font-size: .875rem; }
+.table-facts dd { font: clamp(1.25rem, 4vw, 3.5rem) var(--table-display); overflow-wrap: anywhere; }
+.table-winner { font: clamp(2.75rem, 9vw, 8rem)/1 var(--table-display); overflow-wrap: anywhere; margin-block: .25em; }
+.final-payouts { list-style: none; text-align: start; }
+.table-board .final-payouts { max-width: 38rem; margin: 1.5rem auto 0; }
+.final-payouts li { display: grid; grid-template-columns: 2.25em minmax(0, 1fr) auto; gap: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--table-rule); }
+.final-payouts li span { overflow-wrap: anywhere; }
+#host-results { width: min(100%, 30rem); margin-block: .75rem; }
+#host-finish { margin-block: .75rem; }
+#host-table-heading { margin-bottom: .5rem; }
+#open-table { margin-bottom: .75rem; }
 @media (max-width: 900px) {
-  .tournament-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1fr;
-    height: 100dvh;
-  }
-  .t-col-clock { grid-column: 1 / -1; order: -1; min-height: 200px; }
-  .t-col-rankings { display: none; }
+  #tournament { height: auto; overflow: visible; }
+  .tournament-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  .t-col { overflow: visible; min-width: 0; }
+  .t-col-clock { grid-column: 1 / -1; min-height: 200px; }
+  .timer-display { font-size: clamp(80px, 18vw, 160px); }
 }
 @media (max-width: 600px) {
-  .tournament-grid {
-    grid-template-columns: 1fr;
-  }
+  .tournament-grid { grid-template-columns: minmax(0, 1fr); }
+  .t-col { border-right: none; }
+  .player-actions { flex-wrap: wrap; }
+  .t-col .action-icon { min-height: 32px; min-width: 32px; }
+  .table-actions { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-display.pulse { animation: none; }
 }
 </style>
 </head>
@@ -986,7 +1051,34 @@ body { min-height: 100dvh; overflow-x: clip; }
 <!-- ════════ TOURNAMENT SCREEN ════════ -->
 <div id="tournament" class="hidden">
   <div class="tournament-grid">
-    <!-- Column 1: Chips, Prize Pool, Controls -->
+    <main class="t-col t-col-clock">
+      <h1 id="host-table-heading" class="panel-title">Poker Night</h1>
+      <button type="button" class="ctrl-btn view-btn" id="open-table">Table view</button>
+      <div class="level-label" id="level-label"></div>
+      <div class="blinds-display" id="blinds-display"></div>
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="break-banner hidden" id="break-banner"><span id="break-text"></span></div>
+      <div class="finished-banner hidden" id="finished-banner" aria-live="polite"></div>
+      <div class="next-level" id="next-level"></div>
+      <div class="time-controls" id="time-controls">
+        <button class="time-btn" id="sub-time-btn">-1 MIN</button>
+        <button class="time-btn" id="add-time-btn">+1 MIN</button>
+      </div>
+      <button type="button" class="dealer-line" id="dealer-name" title="Advance the dealer one seat"></button>
+      <div class="clock-active-count" id="clock-active-count"></div>
+      <button type="button" class="ctrl-btn primary view-btn hidden" id="host-finish">Confirm winner</button>
+      <section id="host-results" class="hidden" aria-labelledby="host-payouts-title">
+        <h2 id="host-payouts-title" class="panel-title">Final payouts</h2>
+        <ol class="final-payouts" id="host-payouts"></ol>
+      </section>
+      <div class="t-controls">
+        <button class="ctrl-btn primary" id="pause-btn">Pause</button>
+        <button class="ctrl-btn" id="schedule-btn">Blinds</button>
+        <button class="ctrl-btn danger" id="end-btn">End</button>
+      </div>
+    </main>
+
+    <!-- Chips and prize pool -->
     <div class="t-col t-col-info" tabindex="0" role="region" aria-label="Chips and prize pool">
       <div class="info-scrollable">
         <div class="panel">
@@ -1014,27 +1106,6 @@ body { min-height: 100dvh; overflow-x: clip; }
       <div class="player-list" id="player-list"></div>
     </div>
 
-    <!-- Column 3: Level, Blinds, Timer -->
-    <div class="t-col t-col-clock">
-      <div class="level-label" id="level-label"></div>
-      <div class="blinds-display" id="blinds-display"></div>
-      <div class="timer-display" id="timer-display">00:00</div>
-      <div class="break-banner hidden" id="break-banner"><span id="break-text"></span></div>
-      <div class="finished-banner hidden" id="finished-banner"></div>
-      <div class="next-level" id="next-level"></div>
-      <div class="time-controls">
-        <button class="time-btn" id="sub-time-btn">-1 MIN</button>
-        <button class="time-btn" id="add-time-btn">+1 MIN</button>
-      </div>
-      <div class="dealer-line" id="dealer-name" title="Tap to advance the dealer one seat"></div>
-      <div class="clock-active-count" id="clock-active-count"></div>
-      <div class="t-controls">
-        <button class="ctrl-btn primary" id="pause-btn">Pause</button>
-        <button class="ctrl-btn" id="schedule-btn">Blinds</button>
-        <button class="ctrl-btn danger" id="end-btn">End</button>
-      </div>
-    </div>
-
     <!-- Column 4: Hand Rankings -->
     <div class="t-col t-col-rankings" tabindex="0" role="region" aria-label="Hand rankings">
       <div class="panel-title">Hand Rankings</div>
@@ -1043,12 +1114,42 @@ body { min-height: 100dvh; overflow-x: clip; }
   </div>
 </div>
 
+<main id="table-view" class="hidden" aria-labelledby="table-title">
+  <header class="table-toolbar">
+    <h1 class="table-title" id="table-title">Poker Night</h1>
+    <div class="table-actions">
+      <button type="button" class="ctrl-btn view-btn" id="close-table">Host view</button>
+      <button type="button" class="ctrl-btn view-btn hidden" id="table-fullscreen">Fullscreen</button>
+    </div>
+    <p class="table-view-note hidden" id="fullscreen-note" role="status"></p>
+  </header>
+  <div class="table-board">
+    <p class="table-status" id="table-status" aria-live="polite"></p>
+    <div id="table-clock">
+      <p class="table-time" id="table-time" role="timer">00:00</p>
+      <dl class="table-facts">
+        <div><dt>Current blinds</dt><dd id="table-current"></dd></div>
+        <div><dt>Next up</dt><dd id="table-next"></dd></div>
+        <div><dt>Players left</dt><dd id="table-players"></dd></div>
+      </dl>
+    </div>
+    <section id="table-results" class="hidden" aria-labelledby="table-winner">
+      <h2 class="table-winner" id="table-winner"></h2>
+      <h3 class="table-status">Final payouts</h3>
+      <ol class="final-payouts" id="table-payouts"></ol>
+    </section>
+  </div>
+</main>
+
 <!-- ════════ PAUSE OVERLAY ════════ -->
-<div class="pause-overlay hidden" id="pause-overlay">
+<div class="pause-overlay hidden" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
   <div class="pause-overlay-content">
-    <h2>Paused</h2>
+    <h2 id="pause-title">Paused</h2>
     <p>Enjoy your burgers</p>
-    <button id="resume-btn">Resume</button>
+    <div class="pause-overlay-actions">
+      <button type="button" id="resume-btn">Resume</button>
+      <button type="button" class="view-btn" id="pause-table">Table view</button>
+    </div>
   </div>
 </div>
 
@@ -1318,6 +1419,8 @@ function createState(cfg) {
     players: cfg.players,
     lastTick: Date.now(),
     totalRebuys: 0,
+    eliminationOrder: [],
+    winnerConfirmed: false,
     seatOrder: cfg.players.map((_, i) => i),
     dealerSeat: 0,
     direction: 'clockwise',
@@ -1326,7 +1429,6 @@ function createState(cfg) {
 
 function saveState() {
   if (!state) return;
-  state.lastTick = Date.now();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(e) {
     showStorageWarning('Could not save progress: storage full or blocked. A refresh will lose the game.');
@@ -1390,6 +1492,13 @@ function sanitizeState(saved) {
   };
   if (!Number.isInteger(saved.totalRebuys) || saved.totalRebuys < 0 || saved.totalRebuys > 999) return null;
   s.totalRebuys = saved.totalRebuys;
+  // Older saves do not know the order of eliminations. Leave those places unnamed.
+  const order = saved.eliminationOrder;
+  s.eliminationOrder = Array.isArray(order) && order.length < s.players.length
+    && order.every(i => Number.isInteger(i) && s.players[i] && !s.players[i].active)
+    && new Set(order).size === order.length ? order.slice() : [];
+  s.winnerConfirmed = saved.winnerConfirmed === true && s.phase === 'finished'
+    && s.players.filter(p => p.active).length === 1;
   const n = s.players.length;
   const so = saved.seatOrder;
   if (Array.isArray(so) && so.length === n && so.every(i => Number.isInteger(i) && i >= 0 && i < n)
@@ -1422,12 +1531,15 @@ function reconcileTime(s) {
     s.dealerSeat = 0;
   }
   if (!s.direction) s.direction = 'clockwise';
-  if (s.phase !== 'running') return s;
-  const elapsed = Math.floor((Date.now() - s.lastTick) / 1000);
+  if (!clockRunning(s)) return s;
+  const elapsed = Math.max(0, Math.floor((Date.now() - s.lastTick) / 1000));
   s.timeRemaining -= elapsed;
-  s.lastTick = Date.now();
+  s.lastTick += elapsed * 1000;
   advanceLevels(s);
-  if (s.timeRemaining < 0) s.timeRemaining = 0;
+  if (s.timeRemaining <= 0) {
+    s.timeRemaining = 0;
+    s.phase = 'finished';
+  }
   return s;
 }
 
@@ -1449,6 +1561,7 @@ function startTournament() {
 function showTournament() {
   $('setup').classList.add('hidden');
   $('tournament').classList.remove('hidden');
+  $('pause-btn').textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
   updateDirectionUI();
   renderHandRankings();
   renderTournament();
@@ -1459,8 +1572,17 @@ function showSetup() {
   $('setup').classList.remove('hidden');
 }
 
+function awaitingWinner(s) {
+  return !s.winnerConfirmed && s.players.filter(p => p.active).length === 1;
+}
+
+function clockRunning(s) {
+  return s.phase === 'running' && !awaitingWinner(s);
+}
+
 function startTimer() {
-  if (tickInterval) clearInterval(tickInterval);
+  stopTimer();
+  if (!clockRunning(state)) return;
   state.lastTick = Date.now();
   tickInterval = setInterval(tick, 250);
 }
@@ -1469,43 +1591,90 @@ function stopTimer() {
   if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
 }
 
+function setPauseOverlay(show, focusId = 'resume-btn') {
+  $('pause-overlay').classList.toggle('hidden', !show);
+  $('tournament').inert = show;
+  if (show) $(focusId).focus();
+}
+
+function showTableView() {
+  if (!state) return;
+  setPauseOverlay(false);
+  $('tournament').classList.add('hidden');
+  $('table-view').classList.remove('hidden');
+  $('table-fullscreen').classList.toggle('hidden', !document.fullscreenEnabled || !$('table-view').requestFullscreen);
+  $('fullscreen-note').classList.add('hidden');
+  $('close-table').focus();
+}
+
+async function closeTableView() {
+  if (document.fullscreenElement === $('table-view')) {
+    try { await document.exitFullscreen(); }
+    catch { showFullscreenNote('Use your browser controls to exit fullscreen, then return to Host view.'); return; }
+  }
+  $('table-view').classList.add('hidden');
+  $('tournament').classList.remove('hidden');
+  if (state.phase === 'paused' && !awaitingWinner(state)) setPauseOverlay(true, 'pause-table');
+  else $('open-table').focus();
+}
+
+function showFullscreenNote(message) {
+  $('fullscreen-note').textContent = message;
+  $('fullscreen-note').classList.remove('hidden');
+}
+
+async function toggleTableFullscreen() {
+  $('fullscreen-note').classList.add('hidden');
+  try {
+    if (document.fullscreenElement === $('table-view')) await document.exitFullscreen();
+    else await $('table-view').requestFullscreen();
+  } catch {
+    showFullscreenNote('Fullscreen is unavailable. You can still use Table view.');
+  }
+}
+
 let ticksSinceSave = 0;
 function tick() {
-  if (!state || state.phase !== 'running') return;
+  if (!state || !clockRunning(state)) return;
   const now = Date.now();
   const elapsed = Math.floor((now - state.lastTick) / 1000);
   if (elapsed < 1) return;
   state.timeRemaining -= elapsed;
-  state.lastTick = now;
+  state.lastTick += elapsed * 1000;
   if (state.timeRemaining <= 0) {
     const crossed = advanceLevels(state);
     if (crossed > 0) playGong();
     if (state.timeRemaining <= 0) {
       state.timeRemaining = 0;
       state.phase = 'finished';
+      stopTimer();
     }
     saveState();
+    renderTournament();
+  } else {
+    renderClocks();
   }
-  renderTournament();
   if (++ticksSinceSave >= 120) { ticksSinceSave = 0; saveState(); }
 }
 
 function togglePause() {
-  if (!state) return;
+  if (!state || awaitingWinner(state)) return;
   if (state.phase === 'running') {
     state.phase = 'paused';
     stopTimer();
-    $('pause-overlay').classList.remove('hidden');
+    setPauseOverlay(true);
     $('pause-btn').textContent = 'Resume';
     saveState();
   } else if (state.phase === 'paused') {
     state.phase = 'running';
     state.lastTick = Date.now();
     startTimer();
-    $('pause-overlay').classList.add('hidden');
+    setPauseOverlay(false);
     $('pause-btn').textContent = 'Pause';
+    $('pause-btn').focus();
     saveState();
   }
+  renderTournament();
 }
 
 function endTournament() {
@@ -1513,8 +1682,10 @@ function endTournament() {
   stopTimer();
   clearSavedState();
   state = null;
-  $('pause-overlay').classList.add('hidden');
+  setPauseOverlay(false);
+  $('resume-area').innerHTML = '';
   showSetup();
+  $('start-btn').focus();
 }
 
 /* ── Direction & Seat Helpers ── */
@@ -1557,7 +1728,7 @@ function advanceDealerOn(s) {
 }
 
 function advanceDealer() {
-  advanceDealerOn(state);
+  if (!state.winnerConfirmed) advanceDealerOn(state);
 }
 
 function setDirection(dir) {
@@ -1596,17 +1767,33 @@ function renderTournament() {
     $('break-banner').classList.add('hidden');
   }
 
-  const timerEl = $('timer-display');
-  timerEl.textContent = formatTime(state.timeRemaining);
-  timerEl.classList.toggle('warning', state.timeRemaining <= 60 && state.timeRemaining > 0);
-  timerEl.classList.toggle('pulse', state.timeRemaining <= 30 && state.timeRemaining > 0);
-
+  renderClocks();
+  const pending = awaitingWinner(state);
   const finished = state.phase === 'finished';
-  $('finished-banner').classList.toggle('hidden', !finished);
-  if (finished) {
+  const winner = state.winnerConfirmed ? state.players.find(p => p.active) : null;
+  $('finished-banner').classList.toggle('hidden', !finished && !pending);
+  if (winner) {
+    $('finished-banner').textContent = `${winner.name} wins`;
+  } else if (pending) {
+    const last = state.players.find(p => p.active);
+    $('finished-banner').textContent = `Clock on hold. ${last.name} is the last player standing.`;
+  } else if (finished) {
     const remaining = state.players.filter(p => p.active).map(p => escapeHtml(p.name)).join(', ');
     $('finished-banner').innerHTML = `FINISHED \u00B7 <span class="break-note">${remaining || 'no players left'}</span>`;
   }
+  $('host-finish').classList.toggle('hidden', !pending);
+  $('host-results').classList.toggle('hidden', !winner);
+  $('time-controls').classList.toggle('hidden', finished || pending);
+  $('pause-btn').classList.toggle('hidden', finished || pending);
+  $('dealer-name').disabled = !!winner;
+  $('table-clock').classList.toggle('hidden', !!winner);
+  $('table-results').classList.toggle('hidden', !winner);
+  const status = winner ? 'Tournament complete' : pending ? 'Clock on hold' : finished ? 'Blind schedule complete'
+    : `${state.phase === 'paused' ? 'Paused · ' : ''}${isBreak ? `Break${lvl.note ? ` · ${lvl.note}` : ''}` : `Level ${currentPlayLevel} of ${totalPlayLevels}`}`;
+  if ($('table-status').textContent !== status) $('table-status').textContent = status;
+  $('table-current').textContent = describeBlinds(lvl);
+  $('table-next').textContent = describeBlinds(BLIND_STRUCTURE[state.currentLevel + 1]);
+  if (winner) $('table-winner').textContent = `${winner.name} wins`;
 
   const nextIdx = state.currentLevel + 1;
   if (nextIdx < BLIND_STRUCTURE.length) {
@@ -1620,10 +1807,27 @@ function renderTournament() {
 
   const activePlayers = state.players.filter(p => p.active).length;
   $('clock-active-count').textContent = `${activePlayers} of ${state.players.length} players active`;
+  $('table-players').textContent = `${activePlayers} / ${state.players.length}`;
 
   renderChipRef();
   renderPlayers();
   renderPrizePool();
+}
+
+function renderClocks() {
+  const remaining = state.timeRemaining;
+  const warning = clockRunning(state) && remaining <= 60 && remaining > 0;
+  for (const id of ['timer-display', 'table-time']) {
+    $(id).textContent = formatTime(remaining);
+    $(id).classList.toggle('warning', warning);
+  }
+  $('timer-display').classList.toggle('pulse', warning && remaining <= 30);
+}
+
+function describeBlinds(level) {
+  if (!level) return 'None';
+  if (level.isBreak) return 'Break';
+  return `${level.sb.toLocaleString()} / ${level.bb.toLocaleString()}`;
 }
 
 function renderChipRef() {
@@ -1654,9 +1858,7 @@ function renderPlayers() {
     const isSB = seatIdx === sbSeat && p.active;
     const isBB = seatIdx === bbSeat && p.active;
 
-    const canRebuy = !p.active
-      && p.rebuys < state.config.maxRebuys
-      && currentPlayLevel <= state.config.rebuyWindow;
+    const canRebuy = canPlayerRebuy(p, currentPlayLevel);
 
     let badges = '';
     if (isDlr) badges += '<span class="pos-label dealer">D</span>';
@@ -1667,19 +1869,16 @@ function renderPlayers() {
     const rebuyBadge = p.rebuys > 0 ? `<span class="rebuy-badge">R${p.rebuys > 1 ? p.rebuys : ''}</span>` : '';
 
     let actions = '';
-    if (p.active) {
-      // the eliminate button vanishes on the last player standing
+    if (p.active && !state.winnerConfirmed) {
       actions = `
         <button class="action-icon" data-action="up" data-seat="${seatIdx}" title="Move up">\u25B2</button>
         <button class="action-icon" data-action="down" data-seat="${seatIdx}" title="Move down">\u25BC</button>
-        ${!p.paid ? `<button class="action-icon pay-btn" data-action="pay" data-player="${playerIdx}" title="Mark buy-in paid">Paid</button>` : ''}
         ${activePlayers > 1 ? `<button class="action-icon elim-btn" data-action="elim" data-player="${playerIdx}" title="Eliminate">\u2715</button>` : ''}
       `;
-    } else {
-      if (canRebuy) {
-        actions = `<button class="action-icon rebuy-btn" data-action="rebuy" data-player="${playerIdx}" title="Re-buy">Re-buy</button>`;
-      }
+    } else if (canRebuy) {
+      actions = `<button class="action-icon rebuy-btn" data-action="rebuy" data-player="${playerIdx}" title="Re-buy">Re-buy</button>`;
     }
+    if (!p.paid) actions += `<button class="action-icon pay-btn" data-action="pay" data-player="${playerIdx}" title="Mark buy-in paid">Paid</button>`;
 
     return `<div class="player-card ${p.active ? '' : 'eliminated'}">
       <div class="active-dot"></div>
@@ -1696,12 +1895,17 @@ function renderPlayers() {
     : `Dealer: ${dlrPlayer.name} (eliminated)`;
 }
 
-/* Splits the pool by payout percentage, rounding each place and giving the
-   rounding remainder to first so the places always sum to the pool exactly. */
+/* Round each place, then reconcile any difference starting with the first
+   paid place. A tiny pool must not produce a negative prize or pay a 0% place. */
 function computePrizes(pool, payout) {
   const amounts = payout.map(pct => Math.round(pool * pct / 100));
-  const remainder = pool - amounts.reduce((a, b) => a + b, 0);
-  amounts[0] += remainder;
+  let remainder = pool - amounts.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < amounts.length && remainder !== 0; i++) {
+    if (payout[i] === 0) continue;
+    const adjustment = Math.max(-amounts[i], remainder);
+    amounts[i] += adjustment;
+    remainder -= adjustment;
+  }
   return amounts;
 }
 
@@ -1725,6 +1929,16 @@ function renderPrizePool() {
     html += `<div class="prize-outstanding">Outstanding R${owed.toLocaleString()}: ${names}</div>`;
   }
   $('prize-breakdown').innerHTML = html;
+  if (state.winnerConfirmed) {
+    const standings = [state.players.findIndex(p => p.active), ...(state.eliminationOrder || []).slice().reverse()];
+    const rows = computePrizes(pool, state.config.payout).slice(0, places).map((amount, i) => {
+      if (!state.config.payout[i]) return '';
+      const player = state.players[standings[i]];
+      return `<li><span>${placeLabels[i]}</span><span>${player ? escapeHtml(player.name) : 'Not recorded'}</span><strong>R${amount.toLocaleString()}</strong></li>`;
+    }).join('');
+    $('host-payouts').innerHTML = rows;
+    $('table-payouts').innerHTML = rows;
+  }
 }
 
 function renderHandRankings() {
@@ -1770,23 +1984,44 @@ function movePlayerDown(seatIdx) {
 }
 
 function eliminatePlayer(idx) {
-  if (state.players.filter(p => p.active).length <= 1) return;
-  state.players[idx].active = false;
+  const player = state.players[idx];
+  if (state.winnerConfirmed || !player?.active || awaitingWinner(state)) return;
+  if (clockRunning(state)) tick();
+  player.active = false;
+  (state.eliminationOrder ||= []).push(idx);
+  const pending = awaitingWinner(state);
+  if (pending) stopTimer();
   saveState();
   renderTournament();
-  const activePlayers = state.players.filter(p => p.active).length;
-  if (activePlayers === 1) {
-    const winner = state.players.find(p => p.active);
-    setTimeout(() => alert(`${winner.name} wins!`), 300);
-  }
+  if (pending) $('host-finish').focus();
+}
+
+function confirmWinner() {
+  if (!state || !awaitingWinner(state)) return;
+  state.winnerConfirmed = true;
+  state.phase = 'finished';
+  stopTimer();
+  saveState();
+  renderTournament();
+  $('open-table').focus();
+}
+
+function canPlayerRebuy(player, level = playingLevelNumber(state.currentLevel)) {
+  return !state.winnerConfirmed && player && !player.active
+    && player.rebuys < state.config.maxRebuys && level <= state.config.rebuyWindow;
 }
 
 function rebuyPlayer(idx) {
-  state.players[idx].active = true;
-  state.players[idx].rebuys++;
-  state.players[idx].paid = true; // the re-buy cash lands as it is recorded
+  const player = state.players[idx];
+  if (!canPlayerRebuy(player)) return;
+  const wasOnHold = awaitingWinner(state);
+  player.active = true;
+  player.rebuys++;
+  // Recording a re-buy collects that fee, not any outstanding buy-in.
   state.totalRebuys++;
+  state.eliminationOrder = (state.eliminationOrder || []).filter(i => i !== idx);
   saveState();
+  if (wasOnHold && clockRunning(state)) startTimer();
   renderTournament();
 }
 
@@ -1850,11 +2085,13 @@ function checkResume() {
   const lvl = BLIND_STRUCTURE[saved.currentLevel];
   const desc = lvl.isBreak ? 'Break' : `Level ${lvl.level} (${lvl.sb}/${lvl.bb})`;
   const activePlayers = saved.players.filter(p => p.active).length;
+  const savedDescription = saved.winnerConfirmed ? 'Tournament complete'
+    : `Saved tournament · ${desc} · ${activePlayers} players active`;
   $('resume-area').innerHTML = `
     <div class="resume-banner">
-      <p>Tournament in progress \u00B7 ${desc} \u00B7 ${activePlayers} players active</p>
+      <p>${savedDescription}</p>
       <div class="btn-row">
-        <button class="resume-btn" id="do-resume">Resume</button>
+        <button class="resume-btn" id="do-resume">${saved.winnerConfirmed ? 'View results' : 'Resume'}</button>
         <button class="discard-btn" id="do-discard">New Game</button>
       </div>
     </div>`;
@@ -1863,10 +2100,7 @@ function checkResume() {
     ensureAudio();
     showTournament();
     if (state.phase === 'running') startTimer();
-    else if (state.phase === 'paused') {
-      $('pause-overlay').classList.remove('hidden');
-      $('pause-btn').textContent = 'Resume';
-    }
+    else if (state.phase === 'paused' && !awaitingWinner(state)) setPauseOverlay(true);
   };
   $('do-discard').onclick = () => {
     clearSavedState();
@@ -1881,15 +2115,23 @@ $('resume-btn').onclick = togglePause;
 $('schedule-btn').onclick = showSchedule;
 $('schedule-close').onclick = closeSchedule;
 $('end-btn').onclick = endTournament;
+$('host-finish').onclick = confirmWinner;
+$('open-table').onclick = showTableView;
+$('pause-table').onclick = showTableView;
+$('close-table').onclick = closeTableView;
+$('table-fullscreen').onclick = toggleTableFullscreen;
+document.addEventListener('fullscreenchange', () => {
+  $('table-fullscreen').textContent = document.fullscreenElement === $('table-view') ? 'Exit fullscreen' : 'Fullscreen';
+});
 
 $('add-time-btn').onclick = () => {
-  if (!state) return;
+  if (!state || !clockRunning(state)) return;
   state.timeRemaining = Math.min(state.timeRemaining + 60, 999 * 60);
   saveState();
   renderTournament();
 };
 $('sub-time-btn').onclick = () => {
-  if (!state) return;
+  if (!state || !clockRunning(state)) return;
   state.timeRemaining = Math.max(state.timeRemaining - 60, 0);
   saveState();
   renderTournament();
@@ -1936,9 +2178,16 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { if (state) saveState(); });
 
 document.addEventListener('keydown', (e) => {
-  if ($('setup').contains(document.activeElement)) return;
+  if (!$('pause-overlay').classList.contains('hidden')) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      $(document.activeElement === $('resume-btn') ? 'pause-table' : 'resume-btn').focus();
+    }
+    return;
+  }
+  if ($('setup').contains(document.activeElement) || !$('table-view').classList.contains('hidden')) return;
   if (!$('schedule-modal').classList.contains('hidden')) return;
-  if (!$('pause-overlay').classList.contains('hidden')) return;
+  if (e.target.closest('button, input, select, textarea, a, [contenteditable]')) return;
   if (e.code === 'Space' && state) {
     e.preventDefault();
     togglePause();
@@ -1957,7 +2206,7 @@ if (typeof window !== 'undefined') {
     get state() { return state; },
     set state(s) { state = s; },
     fn: { tick, reconcileTime, validateConfig, renderTournament, renderPrizePool, renderPlayers,
-          eliminatePlayer, rebuyPlayer, markPlayerPaid, checkResume, formatTime, formatChips,
+          eliminatePlayer, confirmWinner, rebuyPlayer, markPlayerPaid, checkResume, formatTime, formatChips,
           getNextActiveSeat, escapeHtml, sanitizeState, saveState, parseIntField, readConfig,
           playingLevelNumber, totalPlayingLevels, computePrizes },
   };
