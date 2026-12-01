@@ -284,7 +284,8 @@ body { min-height: 100dvh; overflow-x: clip; }
    TOURNAMENT SCREEN
    ══════════════════════════════════════ */
 #tournament {
-  height: 100dvh;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -889,28 +890,25 @@ body { min-height: 100dvh; overflow-x: clip; }
 .is-break .sched-level, .is-break .sched-duration { color: var(--break-text); }
 
 /* ── Responsive ── */
-/* The table clock uses the same state as the host, with no editing controls. */
-#table-view {
-  min-height: 100dvh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: var(--table-felt);
-  color: var(--table-ink);
-  padding: clamp(1rem, 4vw, 3rem);
+#game-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+#game-shell.is-table { background: var(--table-felt); color: var(--table-ink); }
+#game-shell:fullscreen { overflow: auto; }
+.game-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: .5rem clamp(1rem, 4vw, 3rem);
 }
-#table-view:fullscreen { overflow: auto; }
-.table-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  border-bottom: 1px solid var(--table-rule);
-  padding-bottom: .75rem;
-}
-.table-title { font: 1.5rem var(--table-display); letter-spacing: .06em; }
-.table-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.table-view-note { grid-column: 1 / -1; color: var(--table-ink); }
+.is-table .game-toolbar { background: var(--table-felt); border-color: var(--table-rule); }
+.game-toolbar-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.game-title { font: 1.5rem var(--table-display); letter-spacing: .06em; }
+#view-switch { min-width: 8rem; }
+.table-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.table-actions:not(.hidden):has(button:not(.hidden)) { margin-top: .5rem; }
+.table-view-note { margin-top: .5rem; color: var(--table-ink); }
+#table-view { flex: 1; display: grid; padding: clamp(1rem, 4vw, 3rem); overflow: auto; }
 .view-btn { flex: none; min-height: 44px; white-space: nowrap; }
 .table-board {
   align-self: center;
@@ -944,8 +942,9 @@ body { min-height: 100dvh; overflow-x: clip; }
 .final-payouts li span { overflow-wrap: anywhere; }
 #host-results { width: min(100%, 30rem); margin-block: .75rem; }
 #host-finish { margin-block: .75rem; }
-#host-table-heading { margin-bottom: .5rem; }
-#open-table { margin-bottom: .75rem; }
+@media (min-width: 901px) {
+  #game-shell { height: 100dvh; }
+}
 @media (max-width: 900px) {
   #tournament { height: auto; overflow: visible; }
   .tournament-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
@@ -958,7 +957,6 @@ body { min-height: 100dvh; overflow-x: clip; }
   .t-col { border-right: none; }
   .player-actions { flex-wrap: wrap; }
   .t-col .action-icon { min-height: 32px; min-width: 32px; }
-  .table-actions { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .timer-display.pulse { animation: none; }
@@ -1049,11 +1047,21 @@ body { min-height: 100dvh; overflow-x: clip; }
 </div>
 
 <!-- ════════ TOURNAMENT SCREEN ════════ -->
-<div id="tournament" class="hidden">
+<div id="game-shell" class="hidden">
+<header class="game-toolbar">
+  <div class="game-toolbar-row">
+    <h1 class="game-title" id="game-title">Poker Night</h1>
+    <button type="button" class="ctrl-btn view-btn" id="view-switch" aria-controls="tournament table-view">Table view</button>
+  </div>
+  <div class="table-actions hidden" id="table-actions">
+    <button type="button" class="ctrl-btn primary view-btn hidden" id="table-resume">Resume clock</button>
+    <button type="button" class="ctrl-btn view-btn hidden" id="table-fullscreen">Fullscreen</button>
+  </div>
+  <p class="table-view-note hidden" id="fullscreen-note" role="status"></p>
+</header>
+<main id="tournament" aria-labelledby="game-title">
   <div class="tournament-grid">
-    <main class="t-col t-col-clock">
-      <h1 id="host-table-heading" class="panel-title">Poker Night</h1>
-      <button type="button" class="ctrl-btn view-btn" id="open-table">Table view</button>
+    <div class="t-col t-col-clock">
       <div class="level-label" id="level-label"></div>
       <div class="blinds-display" id="blinds-display"></div>
       <div class="timer-display" id="timer-display">00:00</div>
@@ -1076,7 +1084,7 @@ body { min-height: 100dvh; overflow-x: clip; }
         <button class="ctrl-btn" id="schedule-btn">Blinds</button>
         <button class="ctrl-btn danger" id="end-btn">End</button>
       </div>
-    </main>
+    </div>
 
     <!-- Chips and prize pool -->
     <div class="t-col t-col-info" tabindex="0" role="region" aria-label="Chips and prize pool">
@@ -1112,18 +1120,9 @@ body { min-height: 100dvh; overflow-x: clip; }
       <div class="hand-rankings" id="hand-rankings"></div>
     </div>
   </div>
-</div>
+</main>
 
-<main id="table-view" class="hidden" aria-labelledby="table-title">
-  <header class="table-toolbar">
-    <h1 class="table-title" id="table-title">Poker Night</h1>
-    <div class="table-actions">
-      <button type="button" class="ctrl-btn primary view-btn hidden" id="table-resume">Resume clock</button>
-      <button type="button" class="ctrl-btn view-btn" id="close-table">Host view</button>
-      <button type="button" class="ctrl-btn view-btn hidden" id="table-fullscreen">Fullscreen</button>
-    </div>
-    <p class="table-view-note hidden" id="fullscreen-note" role="status"></p>
-  </header>
+<main id="table-view" class="hidden" aria-labelledby="game-title">
   <div class="table-board">
     <p class="table-status" id="table-status" aria-live="polite"></p>
     <div id="table-clock">
@@ -1141,6 +1140,7 @@ body { min-height: 100dvh; overflow-x: clip; }
     </section>
   </div>
 </main>
+</div>
 
 <!-- ════════ PAUSE OVERLAY ════════ -->
 <div class="pause-overlay hidden" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -1561,18 +1561,18 @@ function startTournament() {
 
 function showTournament() {
   $('setup').classList.add('hidden');
-  $('tournament').classList.remove('hidden');
+  $('game-shell').classList.remove('hidden');
   $('pause-btn').textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
   updateDirectionUI();
   renderHandRankings();
   renderTournament();
   // On phones the setup and host screens share the page scroll position.
-  $('open-table').focus({ preventScroll: true });
+  $('view-switch').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
 function showSetup() {
-  $('tournament').classList.add('hidden');
+  $('game-shell').classList.add('hidden');
   $('setup').classList.remove('hidden');
 }
 
@@ -1597,29 +1597,35 @@ function stopTimer() {
 
 function setPauseOverlay(show, focusId = 'resume-btn') {
   $('pause-overlay').classList.toggle('hidden', !show);
-  $('tournament').inert = show;
+  $('game-shell').inert = show;
   if (show) $(focusId).focus();
+}
+
+function setGameView(showTable) {
+  $('game-shell').classList.toggle('is-table', showTable);
+  $('tournament').classList.toggle('hidden', showTable);
+  $('table-view').classList.toggle('hidden', !showTable);
+  $('table-actions').classList.toggle('hidden', !showTable);
+  $('view-switch').textContent = showTable ? 'Host view' : 'Table view';
+  $('fullscreen-note').classList.add('hidden');
 }
 
 function showTableView() {
   if (!state) return;
   setPauseOverlay(false);
-  $('tournament').classList.add('hidden');
-  $('table-view').classList.remove('hidden');
-  $('table-fullscreen').classList.toggle('hidden', !document.fullscreenEnabled || !$('table-view').requestFullscreen);
-  $('fullscreen-note').classList.add('hidden');
-  $('close-table').focus();
+  setGameView(true);
+  $('table-fullscreen').classList.toggle('hidden', !document.fullscreenEnabled || !$('game-shell').requestFullscreen);
+  $('view-switch').focus();
 }
 
 async function closeTableView() {
-  if (document.fullscreenElement === $('table-view')) {
+  if (document.fullscreenElement === $('game-shell')) {
     try { await document.exitFullscreen(); }
     catch { showFullscreenNote('Use your browser controls to exit fullscreen, then return to Host view.'); return; }
   }
-  $('table-view').classList.add('hidden');
-  $('tournament').classList.remove('hidden');
+  setGameView(false);
   if (state.phase === 'paused' && !awaitingWinner(state)) setPauseOverlay(true, 'pause-table');
-  else $('open-table').focus();
+  else $('view-switch').focus();
 }
 
 function showFullscreenNote(message) {
@@ -1630,8 +1636,8 @@ function showFullscreenNote(message) {
 async function toggleTableFullscreen() {
   $('fullscreen-note').classList.add('hidden');
   try {
-    if (document.fullscreenElement === $('table-view')) await document.exitFullscreen();
-    else await $('table-view').requestFullscreen();
+    if (document.fullscreenElement === $('game-shell')) await document.exitFullscreen();
+    else await $('game-shell').requestFullscreen();
   } catch {
     showFullscreenNote('Fullscreen is unavailable. You can still use Table view.');
   }
@@ -1675,7 +1681,7 @@ function togglePause() {
     setPauseOverlay(false);
     $('pause-btn').textContent = 'Pause';
     const inTableView = !$('table-view').classList.contains('hidden');
-    $(inTableView ? 'close-table' : 'pause-btn').focus();
+    $(inTableView ? 'view-switch' : 'pause-btn').focus();
     saveState();
   }
   renderTournament();
@@ -2008,7 +2014,7 @@ function confirmWinner() {
   stopTimer();
   saveState();
   renderTournament();
-  $('open-table').focus();
+  $('view-switch').focus();
 }
 
 function canPlayerRebuy(player, level = playingLevelNumber(state.currentLevel)) {
@@ -2124,12 +2130,14 @@ $('schedule-btn').onclick = showSchedule;
 $('schedule-close').onclick = closeSchedule;
 $('end-btn').onclick = endTournament;
 $('host-finish').onclick = confirmWinner;
-$('open-table').onclick = showTableView;
+$('view-switch').onclick = () => {
+  if ($('game-shell').classList.contains('is-table')) return closeTableView();
+  showTableView();
+};
 $('pause-table').onclick = showTableView;
-$('close-table').onclick = closeTableView;
 $('table-fullscreen').onclick = toggleTableFullscreen;
 document.addEventListener('fullscreenchange', () => {
-  $('table-fullscreen').textContent = document.fullscreenElement === $('table-view') ? 'Exit fullscreen' : 'Fullscreen';
+  $('table-fullscreen').textContent = document.fullscreenElement === $('game-shell') ? 'Exit fullscreen' : 'Fullscreen';
 });
 
 $('add-time-btn').onclick = () => {
