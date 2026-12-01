@@ -69,6 +69,7 @@ global.document = {
 global.window = {
   AudioContext: function () { return audioStub(); },
   addEventListener() {},
+  scrollTo() {},
 };
 global.localStorage = {
   getItem: k => (k in store ? store[k] : null),
@@ -531,11 +532,25 @@ test('table and host show the same clock through a level transition', () => {
   assertEq(elements['table-current'].textContent, next);
   assert(/Level 2/.test(elements['table-status'].textContent));
 });
+test('Table view resumes a paused clock without switching views', () => {
+  poker.state = baseState({ phase: 'paused' });
+  poker.fn.renderTournament();
+  elements['pause-table'].onclick();
+  assert(!elements['table-resume'].classList.contains('hidden'), 'Resume clock is visible');
+  elements['table-resume'].onclick();
+  assertEq(poker.state.phase, 'running');
+  assert(!elements['table-view'].classList.contains('hidden'), 'Table view stays open');
+  assert(elements['table-resume'].classList.contains('hidden'), 'Resume clock hides after resuming');
+  assertEq(global.document.activeElement.id, 'close-table');
+  elements['close-table'].onclick();
+  elements['pause-btn'].onclick(); // stop the interval before the next test
+});
 test('last elimination holds the clock across ticks and reload, then settles by finish order', () => {
   poker.state = baseState({ phase: 'running' });
   poker.fn.eliminatePlayer(2);
   poker.fn.eliminatePlayer(1);
   assertEq(elements['table-status'].textContent, 'Clock on hold');
+  assert(elements['table-resume'].classList.contains('hidden'), 'winner hold cannot be resumed from Table view');
   assert(!elements['host-finish'].classList.contains('hidden'), 'confirm button is visible');
   const before = poker.state.timeRemaining;
   poker.state.lastTick -= 4000;

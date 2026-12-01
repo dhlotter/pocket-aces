@@ -1118,6 +1118,7 @@ body { min-height: 100dvh; overflow-x: clip; }
   <header class="table-toolbar">
     <h1 class="table-title" id="table-title">Poker Night</h1>
     <div class="table-actions">
+      <button type="button" class="ctrl-btn primary view-btn hidden" id="table-resume">Resume clock</button>
       <button type="button" class="ctrl-btn view-btn" id="close-table">Host view</button>
       <button type="button" class="ctrl-btn view-btn hidden" id="table-fullscreen">Fullscreen</button>
     </div>
@@ -1565,6 +1566,9 @@ function showTournament() {
   updateDirectionUI();
   renderHandRankings();
   renderTournament();
+  // On phones the setup and host screens share the page scroll position.
+  $('open-table').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function showSetup() {
@@ -1667,11 +1671,11 @@ function togglePause() {
     saveState();
   } else if (state.phase === 'paused') {
     state.phase = 'running';
-    state.lastTick = Date.now();
     startTimer();
     setPauseOverlay(false);
     $('pause-btn').textContent = 'Pause';
-    $('pause-btn').focus();
+    const inTableView = !$('table-view').classList.contains('hidden');
+    $(inTableView ? 'close-table' : 'pause-btn').focus();
     saveState();
   }
   renderTournament();
@@ -1785,6 +1789,7 @@ function renderTournament() {
   $('host-results').classList.toggle('hidden', !winner);
   $('time-controls').classList.toggle('hidden', finished || pending);
   $('pause-btn').classList.toggle('hidden', finished || pending);
+  $('table-resume').classList.toggle('hidden', state.phase !== 'paused' || pending);
   $('dealer-name').disabled = !!winner;
   $('table-clock').classList.toggle('hidden', !!winner);
   $('table-results').classList.toggle('hidden', !winner);
@@ -2112,6 +2117,9 @@ function checkResume() {
 $('start-btn').onclick = startTournament;
 $('pause-btn').onclick = togglePause;
 $('resume-btn').onclick = togglePause;
+$('table-resume').onclick = () => {
+  if (state?.phase === 'paused') togglePause();
+};
 $('schedule-btn').onclick = showSchedule;
 $('schedule-close').onclick = closeSchedule;
 $('end-btn').onclick = endTournament;
