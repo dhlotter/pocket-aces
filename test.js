@@ -532,17 +532,15 @@ test('table and host show the same clock through a level transition', () => {
   assertEq(elements['table-current'].textContent, next);
   assert(/Level 2/.test(elements['table-status'].textContent));
 });
-test('the same switch opens both views without changing the clock', () => {
+test('view buttons switch screens and return focus without changing the clock', () => {
   poker.state = baseState({ phase: 'running', timeRemaining: 743 });
-  const button = document.getElementById('view-switch');
-  button.onclick();
-  assertEq(button.textContent, 'Host view');
+  elements['open-table'].onclick();
+  assertEq(global.document.activeElement.id, 'close-table');
   assert(elements.tournament.classList.contains('hidden'), 'host tools are not shown in Table view');
-  assert(!elements['table-actions'].classList.contains('hidden'), 'table controls are visible');
-  button.onclick();
-  assertEq(button.textContent, 'Table view');
+  assert(!elements['table-view'].classList.contains('hidden'), 'table screen is shown');
+  elements['close-table'].onclick();
+  assertEq(global.document.activeElement.id, 'open-table');
   assert(elements['table-view'].classList.contains('hidden'), 'table screen is hidden in Host view');
-  assert(elements['table-actions'].classList.contains('hidden'), 'table controls are hidden');
   assertEq(poker.state.phase, 'running');
   assertEq(poker.state.timeRemaining, 743);
 });
@@ -555,8 +553,8 @@ test('Table view resumes a paused clock without switching views', () => {
   assertEq(poker.state.phase, 'running');
   assert(!elements['table-view'].classList.contains('hidden'), 'Table view stays open');
   assert(elements['table-resume'].classList.contains('hidden'), 'Resume clock hides after resuming');
-  assertEq(global.document.activeElement.id, 'view-switch');
-  elements['view-switch'].onclick();
+  assertEq(global.document.activeElement.id, 'close-table');
+  elements['close-table'].onclick();
   elements['pause-btn'].onclick(); // stop the interval before the next test
 });
 test('last elimination holds the clock across ticks and reload, then settles by finish order', () => {
