@@ -294,7 +294,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 
 .tournament-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) minmax(0, .95fr);
   height: 100%;
   gap: 0;
 }
@@ -309,13 +309,6 @@ body { min-height: 100dvh; overflow-x: clip; }
 }
 .t-col:last-child { border-right: none; }
 
-.panel {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
 .panel-title {
   font-size: 12px;
   text-transform: uppercase;
@@ -489,14 +482,9 @@ body { min-height: 100dvh; overflow-x: clip; }
 }
 
 
-/* ── Column 1: Info (Chips, Prize Pool) ── */
-.t-col-info {
-  background: var(--surface);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-}
-.t-col-info .panel { flex: none; }
+/* Host prize and reference sections */
+.prize-panel { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.reference-chips { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
 
 .chip-ref {
   display: flex;
@@ -891,13 +879,13 @@ body { min-height: 100dvh; overflow-x: clip; }
 .table-corner { justify-self: end; }
 .table-corner:has(.hidden) { display: none; }
 .table-view-note { margin-top: .5rem; color: var(--table-ink); }
-.table-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+.table-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: clamp(1rem, 3vh, 1.5rem); }
 #open-table { margin-top: .75rem; }
 .view-btn { flex: none; min-height: 44px; white-space: nowrap; }
 .table-board {
   grid-row: 2;
   align-self: center;
-  width: min(100%, 72rem);
+  width: min(100%, 60rem);
   margin-inline: auto;
   padding-block: clamp(1rem, 4vh, 3rem);
   text-align: center;
@@ -907,16 +895,16 @@ body { min-height: 100dvh; overflow-x: clip; }
 .table-time {
   font: clamp(4.5rem, min(24vw, 34vh), 19rem)/.98 var(--table-display);
   font-variant-numeric: tabular-nums;
-  margin-block: .15em;
+  margin-block: .1em .13em;
   overflow-wrap: anywhere;
 }
 .table-time.warning { color: var(--gold-bright); }
 .table-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-block: 1px solid var(--table-rule);
+  border-top: 1px solid var(--table-rule);
 }
-.table-facts > div { padding: .75rem .25rem; min-width: 0; }
+.table-facts > div { padding: 1rem .25rem .5rem; min-width: 0; }
 .table-facts > div + div { border-inline-start: 1px solid var(--table-rule); }
 .table-facts dt { color: var(--gold-bright); font-size: .875rem; }
 .table-facts dd { font: clamp(1.25rem, 4vw, 3.5rem) var(--table-display); overflow-wrap: anywhere; }
@@ -947,6 +935,8 @@ body { min-height: 100dvh; overflow-x: clip; }
 .setup-header { text-align: start; padding: 2rem 0 1rem; }
 .setup-header h1 { font: 700 clamp(2rem, 6vw, 3.25rem)/1.1 var(--ui-font); letter-spacing: -.055em; color: var(--text); }
 .setup-header p { margin-top: .5rem; }
+.setup-header { margin-bottom: 1.5rem; }
+.setup-header p { font: 650 .875rem var(--ui-font); }
 .setup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'players rules' 'players payout' 'chips chips'; align-items: start; }
 .setup-players { grid-area: players; align-self: stretch; }
 .setup-rules { grid-area: rules; }
@@ -967,7 +957,12 @@ body { min-height: 100dvh; overflow-x: clip; }
   padding: .5rem;
   color-scheme: dark;
 }
-.payout-row .form-group { flex: none; }
+.payout-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.payout-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; margin: 0; }
+.payout-row .place-badge { grid-column: 1 / -1; text-align: start; }
+.payout-row input { width: 100%; }
+.payout-row .payout-label { min-width: 0; }
+.setup-rules .form-row:last-child { margin-bottom: 0; }
 .chip-table { table-layout: fixed; }
 .chip-table th:first-child { width: 24%; }
 .chip-table input { width: min(100%, 5rem); min-height: 36px; padding-inline: .125rem; color-scheme: dark; }
@@ -990,9 +985,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 .timer-display { color: var(--text); }
 .timer-display.warning { color: var(--danger-glow); }
 .next-level { color: var(--text-secondary); }
-.t-col-info, .t-col-rankings { background: var(--surface); }
-.panel { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0 0 .75rem; margin-bottom: .75rem; }
-.panel:last-child { border-bottom: 0; margin-bottom: 0; }
+.t-col-rankings { background: var(--surface); }
 .prize-breakdown { align-items: flex-start; }
 .chip-ref { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
 .chip-ref-item { gap: .375rem; }
@@ -1002,15 +995,11 @@ body { min-height: 100dvh; overflow-x: clip; }
 .table-facts dt { color: var(--text-secondary); }
 .table-status { color: var(--text-secondary); }
 .table-facts dd { margin-top: var(--unit); }
+.table-facts > div:not(:first-child) dd { color: var(--text-secondary); }
+.table-status { font-weight: 650; }
+.table-actions #close-table:not(:hover) { background: transparent; }
 @media (min-width: 901px) {
-  .tournament-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  .t-col-clock, .t-col-players { grid-row: 1 / -1; }
-  .t-col-info, .t-col-rankings { border-right: 0; }
-  .t-col-info { border-bottom: 1px solid var(--border); }
-}
-@media (min-width: 601px) and (max-width: 900px) {
-  .t-col-info { grid-column: 2; }
-  .t-col-rankings { grid-column: 1 / -1; }
+  .tournament-grid { grid-template-rows: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .setup-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'players' 'rules' 'payout' 'chips'; }
@@ -1029,7 +1018,7 @@ body { min-height: 100dvh; overflow-x: clip; }
 <div id="setup">
   <div class="setup-header">
     <h1>Poker Night</h1>
-    <p>Tournament Setup</p>
+    <p>Tournament setup</p>
   </div>
 
   <div id="resume-area"></div>
@@ -1071,20 +1060,22 @@ body { min-height: 100dvh; overflow-x: clip; }
 
     <div class="section setup-payout">
       <h2 class="section-title">Payout split</h2>
-      <div class="payout-row">
-        <span class="place-badge">1st</span>
-        <div class="form-group"><input type="number" id="cfg-payout-1" aria-label="First place payout percent" value="60" min="0" max="100"></div>
-        <div class="payout-label">%</div>
-      </div>
-      <div class="payout-row">
-        <span class="place-badge">2nd</span>
-        <div class="form-group"><input type="number" id="cfg-payout-2" aria-label="Second place payout percent" value="30" min="0" max="100"></div>
-        <div class="payout-label">%</div>
-      </div>
-      <div class="payout-row">
-        <span class="place-badge">3rd</span>
-        <div class="form-group"><input type="number" id="cfg-payout-3" aria-label="Third place payout percent" value="10" min="0" max="100"></div>
-        <div class="payout-label">%</div>
+      <div class="payout-fields">
+        <div class="payout-row">
+          <span class="place-badge">1st</span>
+          <div class="form-group"><input type="number" id="cfg-payout-1" aria-label="First place payout percent" value="60" min="0" max="100"></div>
+          <div class="payout-label">%</div>
+        </div>
+        <div class="payout-row">
+          <span class="place-badge">2nd</span>
+          <div class="form-group"><input type="number" id="cfg-payout-2" aria-label="Second place payout percent" value="30" min="0" max="100"></div>
+          <div class="payout-label">%</div>
+        </div>
+        <div class="payout-row">
+          <span class="place-badge">3rd</span>
+          <div class="form-group"><input type="number" id="cfg-payout-3" aria-label="Third place payout percent" value="10" min="0" max="100"></div>
+          <div class="payout-label">%</div>
+        </div>
       </div>
     </div>
 
@@ -1143,23 +1134,19 @@ body { min-height: 100dvh; overflow-x: clip; }
         <button class="dir-btn" id="dir-ccw" title="Anti-clockwise">&#x21BA; CCW</button>
       </div>
       <div class="player-list" id="player-list"></div>
-    </div>
-
-    <div class="t-col t-col-info" tabindex="0" role="region" aria-label="Chips and prize pool">
-      <div class="panel">
-        <h2 class="panel-title">Prize pool</h2>
+      <section class="prize-panel" aria-labelledby="prize-heading">
+        <h2 class="panel-title" id="prize-heading">Prize pool</h2>
         <div class="prize-total" id="prize-total">R0</div>
         <div class="prize-breakdown" id="prize-breakdown"></div>
         <button type="button" class="ctrl-btn view-btn" id="open-table" aria-controls="table-view">Table view</button>
-      </div>
-      <div class="panel">
+      </section>
+    </div>
+
+    <div class="t-col t-col-rankings" tabindex="0" role="region" aria-label="Chips and hand rankings">
+      <div class="reference-chips">
         <h2 class="panel-title">Chips</h2>
         <div class="chip-ref" id="chip-ref"></div>
       </div>
-    </div>
-
-    <!-- Hand rankings -->
-    <div class="t-col t-col-rankings" tabindex="0" role="region" aria-label="Hand rankings">
       <h2 class="panel-title">Hand rankings</h2>
       <div class="hand-rankings" id="hand-rankings"></div>
     </div>
